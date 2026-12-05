@@ -1,0 +1,37 @@
+# Sketch of the joint stack (localhost / host networking).
+# Build contexts stay in-repo; no personal home mounts.
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    network_mode: host
+    volumes:
+      - qdrant-storage:/qdrant/storage
+
+  sov-data-serve:
+    build:
+      context: ./sov-data-cli
+      dockerfile: Dockerfile
+    image: sov-data-cli:local
+    network_mode: host
+    command: ["serve", "--port", "3002"]
+    environment:
+      SOV_QDRANT_URL: http://127.0.0.1:6334
+      SOV_SEARCH_URL: http://127.0.0.1:8889
+
+  # Live pattern: HTTP MCP is sov-cli, often co-scheduled with the data tree.
+  sov-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sov-cli:local
+    network_mode: host
+    working_dir: /work
+    volumes:
+      - ./:/work:ro
+    environment:
+      QDRANT_URL: http://127.0.0.1:6334
+      SOVA_API_HOST: 127.0.0.1
+    command: ["mcp", "--http", "3100"]
+
+volumes:
+  qdrant-storage:

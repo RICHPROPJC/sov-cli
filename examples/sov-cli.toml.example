@@ -1,4 +1,4 @@
-# Copy to ~/.sov-cli.toml and edit for your machine.
+# Copy to ~/.sov-cli.toml and point ports at YOUR local seats.
 search_url = "http://127.0.0.1:8889"
 vision_see_port = 8086
 vision_ocr_port = 8086

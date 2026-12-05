@@ -1,77 +1,68 @@
-# sov-cli
+# sov-cli team
 
-Personal snapshot of a Rust CLI (`sov-cli` **2.1.0**) used in Chau's local AI tooling stack.
+Personal snapshot of Chau’s local **sov** tooling as **one** GitHub tree:
 
-This is **not** a polished product release. Some model / vision / compute routes are stale relative to the seats that are running today. Treat it as source you can build and wire to your own localhost services.
+| Path | Version | Role |
+|------|---------|------|
+| repo root | **sov-cli 2.1.0** | Agent adapter CLI (search, read, vision/compute proxies, agent, Rust MCP, …) |
+| [`sov-data-cli/`](./sov-data-cli/) | **sov-data-cli 0.1.0** | Data plane (video/doc/crawl/spider/memory, Qdrant, dashboard `serve`) |
 
-> The earlier public stub on this repo (0.1.0 MVP with mock `example.com` search/github) is superseded by this 2.1.0 tree. History is kept; no force-push.
+This is **not** a polished product release. Some routes are stale vs seats that run today. Defaults are **localhost + env** — nothing here should require a specific home directory, Tailscale IP, or password wrapper.
 
-## What it is
+> Earlier public stub (0.1.0 mock `example.com`) on this repo is superseded. History kept; no force-push. A standalone mirror may still exist at [RICHPROPJC/sov-data-cli](https://github.com/RICHPROPJC/sov-data-cli); **this monorepo is the team tree**.
 
-A namespaced JSON-friendly CLI with subcommands such as:
+## How they run together
 
-`search`, `read`, `compute`, `vision`, `act`, `github`, `hf`, `snapshot`, `config`, `completion`, `tools`, `version`, `doctor`, `config-validate`, `agent`, `sessions`, `mcp`, `skills`, `harness`
+Verified pattern (2026-12-05), rewritten for localhost:
 
-Exact surface evolves with the tree under `src/`.
+1. **Qdrant** on host ports `:6333` / `:6334`
+2. **`sov-data-cli serve --port 3002`** → REST + dashboard (HTTP 200 when up)
+3. **`sov-cli mcp --http 3100`** → HTTP MCP façade agents attach to, with `QDRANT_URL` / `SOVA_API_HOST` set; working directory often the data-cli tree so relative data paths resolve
+4. Optional Python FastMCP: `sov_mcp_server.py` and `sov-data-cli/sov_data_mcp_server.py`
+
+Full write-up: **[docs/TEAM_RUNTIME.md](./docs/TEAM_RUNTIME.md)**. Compose sketch: **[docker-compose.team.yml](./docker-compose.team.yml)**.
+
+```
+SearXNG :8889  ──►  sov-cli search / data-cli harvest
+LLM seats      ──►  ~/.sov-cli.toml + ~/.sov-data.toml
+Qdrant         ──►  data-cli embed/memory
+:3002          ──►  data-cli dashboard
+:3100          ──►  sov-cli MCP HTTP
+```
 
 ## Build
-
-Requirements: a recent Rust toolchain (`rust-toolchain.toml` pins the channel).
 
 ```bash
 git clone https://github.com/RICHPROPJC/sov-cli.git
 cd sov-cli
+
+# agent CLI
 cargo build --release
-cargo install --path . --force
+
+# data CLI (nested crate — own Cargo.toml)
+( cd sov-data-cli && cargo build --release )
 ```
 
-Binary name: `sov-cli` (some local setups also alias `sov`).
-
-## Config
-
-Defaults are **localhost ports**, overridable in `~/.sov-cli.toml` or via env where noted.
-
-Example `~/.sov-cli.toml`:
-
-```toml
-search_url = "http://127.0.0.1:8889"
-vision_see_port = 8086
-vision_ocr_port = 8086
-vision_agent_port = 8088
-compute_port = 8087
-request_timeout = 30
-
-[targets]
-local = "127.0.0.1"
-```
-
-Optional env:
-
-- `SOV_CLI_PATH` — used by `sov_mcp_server.py`
-- `SOVA_API_HOST` — default `127.0.0.1`
-- `SOV_MEMBUS_URL` — default `http://127.0.0.1:8100` (memory tool)
-
-Copy `examples/sov-cli.toml.example` if present.
-
-## Doctor (honest status)
-
-`sov-cli doctor` probes the endpoints in your config. On 2026-12-05 a live check against Chau's box showed SearXNG up while compute `:8000` and vision `:8015` / `:8088` were down or mismatched with current seats. **Your** results depend on what you run locally.
-
-## MCP wrapper
-
-`sov_mcp_server.py` exposes a FastMCP server around the `sov-cli` binary on `PATH` (or `SOV_CLI_PATH`). It does not hardcode machine paths.
+Optional dashboard UI:
 
 ```bash
-pip install mcp
-python sov_mcp_server.py
+cd sov-data-cli/ui && npm install && npm run build
 ```
 
-## What was removed for public release
+## Config examples
 
-- Machine-specific deploy/build scripts that used password-based SSH and private hosts
-- Internal `patches/` WIP tied to a single LAN/Tailscale layout
-- Build caches (`target/`), release binaries, and personal data dirs
+- `examples/sov-cli.toml.example` → `~/.sov-cli.toml`
+- `examples/sov-data.toml.example` → `~/.sov-data.toml`
+
+Env knobs commonly used by the data plane: `SOV_QDRANT_URL`, `SOV_SEARCH_URL`, `SOV_SUMMARIZE_URL`, `SOV_DATA_CLI_PATH`, …
+
+## What was excluded for public release
+
+- `target/`, release binaries, `data/`, embedding caches, onnxruntime tarballs
+- Password-based SSH wrappers (including any `/usr/local/bin/sov`-style helper)
+- Deploy/sync scripts and docker binds that mounted a personal `$HOME` or private LAN/Tailscale hosts
+- Hardcoded machine paths in the MCP wrappers (public copies use `PATH` / env only)
 
 ## License
 
-See `LICENSE` / `LICENSE-MIT` / `LICENSE-APACHE` in-tree.
+See `LICENSE` / `LICENSE-MIT` / `LICENSE-APACHE` for the root crate. Nested `sov-data-cli` follows the same personal-snapshot terms unless a file there says otherwise.

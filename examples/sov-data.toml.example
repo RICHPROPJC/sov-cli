@@ -1,0 +1,14 @@
+# Copy to ~/.sov-data.toml — replace URLs with YOUR OpenAI-compatible seats.
+[models]
+summarize_url = "http://127.0.0.1:8083/v1/chat/completions"
+summarize_model = "your-summarize-model"
+fast_review_url = "http://127.0.0.1:8093/v1/chat/completions"
+fast_review_model = "your-review-model"
+mars_url = "http://127.0.0.1:8086/v1/chat/completions"
+
+[search]
+gateway_url = "http://127.0.0.1:9090"
+searxng_url = "http://127.0.0.1:8889"
+
+[agent]
+max_steps = 12

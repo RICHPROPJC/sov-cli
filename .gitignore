@@ -16,3 +16,12 @@ onnxruntime*/
 sov
 sov-cli
 /usr/
+
+# nested data-cli build / caches
+sov-data-cli/target/
+sov-data-cli/data/
+sov-data-cli/.fastembed_cache/
+sov-data-cli/onnxruntime*/
+sov-data-cli/ui/node_modules/
+sov-data-cli/ui/dist/
+sov-data-cli/__pycache__/
