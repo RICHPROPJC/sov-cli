@@ -37,7 +37,7 @@ urlencoding = "2.1"
 gethostname = "0.5"
 toml = "0.8"
 dirs = "5"
-base64 = "0.22"
+base64 = "0.23"
 
 # Optional desktop automation deps
 enigo = { version = "0.2", optional = true }
