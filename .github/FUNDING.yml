@@ -1,0 +1,12 @@
+# These are supported funding model platforms
+
+github: # Replace with up to 4 GitHub Sponsors-enabled usernames e.g., [user1, user2]
+  - sov-matrix
+
+# Optional: Add custom sponsorship tiers
+# Tiers can be configured in GitHub Sponsors dashboard
+# Suggested tiers:
+#   - Bronze: $10/month
+#   - Silver: $50/month
+#   - Gold: $100/month
+#   - Platinum: $500/month

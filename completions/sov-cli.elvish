@@ -1,0 +1,276 @@
+
+use builtin;
+use str;
+
+set edit:completion:arg-completer[sov-cli] = {|@words|
+    fn spaces {|n|
+        builtin:repeat $n ' ' | str:join ''
+    }
+    fn cand {|text desc|
+        edit:complex-candidate $text &display=$text' '(spaces (- 14 (wcswidth $text)))$desc
+    }
+    var command = 'sov-cli'
+    for word $words[1..-1] {
+        if (str:has-prefix $word '-') {
+            break
+        }
+        set command = $command';'$word
+    }
+    var completions = [
+        &'sov-cli'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+            cand -V 'Print version'
+            cand --version 'Print version'
+            cand search 'Search the web via local SearXNG'
+            cand read 'Read URL or local file (auto-detect)'
+            cand compute 'Run LLM inference (local model proxy)'
+            cand vision 'Analyze image with vision model (modes: see/ocr/agent)'
+            cand act 'Execute shell command'
+            cand github 'Clone and map a GitHub repository'
+            cand hf 'Download or list HuggingFace model/dataset files'
+            cand snapshot 'Capture screenshot with optional vision analysis'
+            cand config 'View or modify configuration'
+            cand completion 'Generate shell completion script'
+            cand tools 'List all available runtime tools'
+            cand version 'Show version and build information'
+            cand doctor 'Check health of configured service endpoints'
+            cand config-validate 'Validate configuration values'
+            cand help 'Print this message or the help of the given subcommand(s)'
+        }
+        &'sov-cli;search'= {
+            cand --depth 'Search depth: shallow|balanced|deep'
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;read'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;compute'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;vision'= {
+            cand --prompt 'Instruction prompt'
+            cand --mode 'Vision mode: see (general), ocr (text extraction), agent (GUI ops)'
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;act'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;github'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;hf'= {
+            cand --include 'File pattern to include (e.g. "*.safetensors")'
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;snapshot'= {
+            cand --vision-mode 'Vision mode: see (general), ocr (text extraction), agent (GUI ops)'
+            cand --vision-prompt 'Optional prompt for vision analysis'
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;config'= {
+            cand --key 'Configuration key to set (e.g., search_url, compute_port)'
+            cand --value 'Value to set for the configuration key'
+            cand --delete 'Delete a configuration key by name'
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;completion'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;tools'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;version'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;doctor'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --verbose 'Show detailed diagnostic information'
+            cand --json 'Output as formatted JSON'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;config-validate'= {
+            cand --port 'Model port for compute/vision'
+            cand --timeout 'Request timeout in seconds'
+            cand --config 'Path to config file (default: ~/.sov-cli.toml)'
+            cand --output 'Output format: json (default) or plain'
+            cand --json 'Output as formatted JSON'
+            cand --verbose 'Verbose debug output'
+            cand -q 'Suppress non-essential output'
+            cand --quiet 'Suppress non-essential output'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'sov-cli;help'= {
+            cand search 'Search the web via local SearXNG'
+            cand read 'Read URL or local file (auto-detect)'
+            cand compute 'Run LLM inference (local model proxy)'
+            cand vision 'Analyze image with vision model (modes: see/ocr/agent)'
+            cand act 'Execute shell command'
+            cand github 'Clone and map a GitHub repository'
+            cand hf 'Download or list HuggingFace model/dataset files'
+            cand snapshot 'Capture screenshot with optional vision analysis'
+            cand config 'View or modify configuration'
+            cand completion 'Generate shell completion script'
+            cand tools 'List all available runtime tools'
+            cand version 'Show version and build information'
+            cand doctor 'Check health of configured service endpoints'
+            cand config-validate 'Validate configuration values'
+            cand help 'Print this message or the help of the given subcommand(s)'
+        }
+        &'sov-cli;help;search'= {
+        }
+        &'sov-cli;help;read'= {
+        }
+        &'sov-cli;help;compute'= {
+        }
+        &'sov-cli;help;vision'= {
+        }
+        &'sov-cli;help;act'= {
+        }
+        &'sov-cli;help;github'= {
+        }
+        &'sov-cli;help;hf'= {
+        }
+        &'sov-cli;help;snapshot'= {
+        }
+        &'sov-cli;help;config'= {
+        }
+        &'sov-cli;help;completion'= {
+        }
+        &'sov-cli;help;tools'= {
+        }
+        &'sov-cli;help;version'= {
+        }
+        &'sov-cli;help;doctor'= {
+        }
+        &'sov-cli;help;config-validate'= {
+        }
+        &'sov-cli;help;help'= {
+        }
+    ]
+    $completions[$command]
+}
+{"status":"completion_generated"}

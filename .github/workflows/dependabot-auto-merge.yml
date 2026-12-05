@@ -1,0 +1,149 @@
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request_target:
+    branches:
+      - main
+      - master
+      - develop
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  contents: write
+  actions: read
+
+jobs:
+  dependabot-auto-merge:
+    name: Auto-Merge Dependabot PRs
+    runs-on: ubuntu-latest
+    # Only run for Dependabot PRs
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/registry
+          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-registry-
+
+      - name: Cache cargo index
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/git
+          key: ${{ runner.os }}-cargo-index-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-index-
+
+      - name: Cache cargo build
+        uses: actions/cache@v4
+        with:
+          path: target
+          key: ${{ runner.os }}-cargo-build-target-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-build-target-
+
+      - name: Run cargo check
+        run: cargo check --all-targets --all-features
+
+      - name: Run cargo clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Run cargo test
+        run: cargo test --all-features --verbose
+
+      - name: Extract dependency update type
+        id: extract-type
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          if echo "$PR_TITLE" | grep -qE "Bump .* from .* to .*"; then
+            # Extract version numbers to determine update type
+            FROM_VERSION=$(echo "$PR_TITLE" | sed -nE 's/.* from ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+            TO_VERSION=$(echo "$PR_TITLE" | sed -nE 's/.* to ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+
+            if [ -n "$FROM_VERSION" ] && [ -n "$TO_VERSION" ]; then
+              FROM_MAJOR=$(echo "$FROM_VERSION" | cut -d. -f1)
+              TO_MAJOR=$(echo "$TO_VERSION" | cut -d. -f1)
+              FROM_MINOR=$(echo "$FROM_VERSION" | cut -d. -f2)
+              TO_MINOR=$(echo "$TO_VERSION" | cut -d. -f2)
+
+              if [ "$FROM_MAJOR" != "$TO_MAJOR" ]; then
+                echo "type=major" >> $GITHUB_OUTPUT
+              elif [ "$FROM_MINOR" != "$TO_MINOR" ]; then
+                echo "type=minor" >> $GITHUB_OUTPUT
+              else
+                echo "type=patch" >> $GITHUB_OUTPUT
+              fi
+            else
+              # Default to patch if we can't determine
+              echo "type=patch" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "type=unknown" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Auto-approve patch updates
+        if: steps.extract-type.outputs.type == 'patch'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.pulls.createReview({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              event: 'APPROVE'
+            })
+
+      - name: Enable auto-merge for patch updates
+        if: steps.extract-type.outputs.type == 'patch'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              state: 'open'
+            });
+            github.rest.pulls.merge({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              merge_method: 'merge'
+            });
+
+      - name: Request review for minor/major updates
+        if: steps.extract-type.outputs.type == 'minor' || steps.extract-type.outputs.type == 'major'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const updateType = '${{ steps.extract-type.outputs.type }}';
+            const capitalizedType = updateType.charAt(0).toUpperCase() + updateType.slice(1);
+            const body = 'ℹ️ **Dependabot ' + capitalizedType + ' Update**\n\n' +
+              'This PR contains a ' + updateType + ' version update. Please review the changes carefully before merging.\n\n' +
+              '**Testing**: All tests have passed for this update.\n' +
+              '**Review**: Manual review recommended for ' + updateType + ' updates.';
+
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });

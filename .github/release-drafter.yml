@@ -1,0 +1,137 @@
+# Release Drafter Configuration
+# See https://github.com/release-drafter/release-drafter for documentation
+
+template: |
+  ## What's Changed
+
+  $CHANGES
+
+  ## Installation
+
+  **Cargo:**
+  ```bash
+  cargo install sov-cli
+  ```
+
+  **Binary Release:**
+  Download the appropriate binary for your platform from the assets below.
+
+  **Docker:**
+  ```bash
+  docker pull ghcr.io/sov-matrix/sov-cli:latest
+  docker run --rm -v ~/.config/sov-cli:/root/.config/sov-cli ghcr.io/sov-matrix/sov-cli:latest --help
+  ```
+
+  **Verify Installation:**
+  ```bash
+  sov-cli version
+  ```
+
+  See [README.md](https://github.com/sov-matrix/sov-cli/blob/main/README.md) for full installation instructions.
+
+  ## Full Changelog
+
+  See [CHANGELOG.md](https://github.com/sov-matrix/sov-cli/blob/main/CHANGELOG.md) for detailed changes.
+
+categories:
+  - title: 🚀 Features
+    labels:
+      - feature
+      - enhancement
+      - S2xx  # Developer Experience tasks
+    exclude-labels:
+      - skip-changelog
+
+  - title: 🐛 Bug Fixes
+    labels:
+      - bug
+      - fix
+      - S1xx  # Bug fix tasks
+    exclude-labels:
+      - skip-changelog
+
+  - title: 💥 Breaking Changes
+    labels:
+      - breaking
+      - breaking-change
+    exclude-labels:
+      - skip-changelog
+
+  - title: 📚 Documentation
+    labels:
+      - documentation
+      - docs
+      - S3xx  # Documentation tasks
+    exclude-labels:
+      - skip-changelog
+
+  - title: 🧪 Testing
+    labels:
+      - testing
+      - test
+      - tests
+    exclude-labels:
+      - skip-changelog
+
+  - title: 🔧 Internal
+    labels:
+      - internal
+      - refactor
+      - ci
+      - dependencies
+    exclude-labels:
+      - skip-changelog
+
+  - title: 🎉 Performance
+    labels:
+      - performance
+      - optimization
+    exclude-labels:
+      - skip-changelog
+
+replacers:
+  # Task ID replacer (e.g., "S123: Add feature" → "Add feature")
+    pattern: '^([A-Z]\d{3}):\s+'
+    search: '\g<0>'
+    replace: ''
+
+  # Worker attribution replacer (e.g., "(W1, 2026-04-23)" → "")
+    pattern: '\s*\(W\d+,\s*\d{4}-\d{2}-\d{2}\)\s*$'
+    search: '\g<0>'
+    replace: ''
+
+commit-formatter:
+  # Group commits by category based on conventional commit format
+  # Format: "type(scope): description"
+  - pattern: '^([a-z]+)\(.*\):\s+(.*)'
+    pattern-synonyms:
+      feat: feature
+      fix: bug fix
+      docs: documentation
+      perf: performance
+      refactor: internal
+      test: testing
+      chore: internal
+      ci: internal
+    format: '{type}: {description}'
+
+version-resolver:
+  major:
+    labels:
+      - breaking
+      - breaking-change
+  minor:
+    labels:
+      - feature
+      - enhancement
+  patch:
+    labels:
+      - bug
+      - fix
+      - documentation
+      - testing
+      - internal
+      - performance
+  default: patch
+
+tag-prefix: 'v'

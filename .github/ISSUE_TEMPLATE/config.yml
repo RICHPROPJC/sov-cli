@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing Guidelines
+    url: https://github.com/yourusername/sov-cli/blob/main/CONTRIBUTING.md
+    about: Please read the contributing guidelines before submitting an issue or pull request
+  - name: Documentation
+    url: https://github.com/yourusername/sov-cli/blob/main/docs/README.md
+    about: Check the documentation for usage guides and examples
+  - name: Security Issues
+    url: https://github.com/yourusername/sov-cli/blob/main/SECURITY.md
+    about: For security vulnerabilities, please follow the security policy instead of creating a public issue

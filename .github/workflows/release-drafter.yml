@@ -1,0 +1,31 @@
+name: Release Drafter
+
+on:
+  push:
+    # Trigger on tag pushes that match version pattern (v1.0.0, v2.1.0, etc.)
+    tags:
+      - 'v*'
+  # Allow manual workflow dispatch for testing
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Release Drafter
+        uses: release-drafter/release-drafter@v6
+        with:
+          # Use the config file in .github/release-drafter.yml
+          config-name: release-drafter.yml
+          # Disable auto-release to keep drafts for manual review
+          disable-autorelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,126 @@
+# Docker ignore file for sov-cli
+# Excludes unnecessary files from Docker build context to speed up builds
+
+# Cargo build outputs
+target/
+Cargo.lock
+
+# Rust/Cargo metadata
+.cargo/
+.cargo.toml
+.rustup/
+.rustfmt.toml
+
+# Git files
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+!README.md
+docs/
+examples/
+
+# CI/CD configurations
+.github/
+.gitlab-ci.yml
+.travis.yml
+azure-pipelines.yml
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+
+# Test files
+tests/
+*.test.rs
+
+# Development scripts
+scripts/
+*.sh
+!build.rs
+
+# Patch directories
+patches/
+
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Debug and profiling files
+*.profraw
+*.profdata
+*.debug
+
+# Backup and temporary files
+*.bak
+*.backup
+*.tmp
+*.temp
+*~
+
+# Logs
+*.log
+logs/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Docker files (don't include docker-compose in image)
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# Coverage and benchmarking
+tarpaulin-report.html
+coverage/
+benchmarks/
+
+# Node.js / npm (if any web components)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Python (if any Python tools)
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+
+# OS-specific files
+Thumbs.db
+.DS_Store
+*.desktop
+
+# Large generated files
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+!docs/images/
+
+# Configuration templates
+*.example
+*.template
+
+# Release artifacts
+*.tar.gz
+*.zip
+*.xz
+dist/

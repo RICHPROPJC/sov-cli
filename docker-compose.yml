@@ -1,0 +1,105 @@
+# Docker Compose configuration for sov-cli
+# Provides both development and production service configurations
+
+version: '3.8'
+
+services:
+  # Development service - builds from source with volume mounts
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder  # Use builder stage for development
+    image: sov-cli:dev
+    container_name: sov-cli-dev
+    init: true  # Use init to handle zombie processes
+    volumes:
+      # Mount source code for live development
+      - ./src:/build/src:ro
+      - ./examples:/build/examples:ro
+      # Mount config directory
+      - sov-config:/home/sovuser/.config
+      # Mount cache for Cargo builds
+      - cargo-cache:/usr/local/cargo/registry
+      - cargo-target:/build/target
+    working_dir: /home/sovuser
+    environment:
+      # Set config home
+      - SOV_CONFIG_HOME=/home/sovuser/.config/sov-cli
+      # Enable debug logging in development
+      - RUST_LOG=debug
+      # Disable colors in terminal output
+      - RUST_LOG_STYLE=never
+    networks:
+      - sov-network
+    # Keep container running for interactive use
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  # Production service - uses pre-built image
+  production:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sov-cli:latest
+    container_name: sov-cli-prod
+    init: true
+    volumes:
+      # Mount config directory (read-only for production)
+      - ./sovereign.toml:/home/sovuser/.config/sov-cli/sovereign.toml:ro
+      # Mount cache for read-only access
+      - sov-cache:/home/sovuser/.cache/sov-cli:ro
+    working_dir: /home/sovuser
+    environment:
+      - SOV_CONFIG_HOME=/home/sovuser/.config/sov-cli
+      # Production logging level
+      - RUST_LOG=info
+      # Optimize for production
+      - RUST_BACKTRACE=0
+    networks:
+      - sov-network
+    # Health check to verify binary is working
+    healthcheck:
+      test: ["CMD", "sov-cli", "doctor"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    # Default command shows help
+    command: ["--help"]
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    # Read-only root filesystem for security
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/sovuser/.cache
+
+networks:
+  sov-network:
+    name: sov-cli-network
+    driver: bridge
+
+volumes:
+  # Named volumes for data persistence
+  sov-config:
+    name: sov-cli-config
+    driver: local
+  sov-cache:
+    name: sov-cli-cache
+    driver: local
+  # Development-specific volumes
+  cargo-cache:
+    name: sov-cli-cargo-registry
+    driver: local
+  cargo-target:
+    name: sov-cli-cargo-target
+    driver: local

@@ -1,0 +1,10 @@
+# Copy to ~/.sov-cli.toml and edit for your machine.
+search_url = "http://127.0.0.1:8889"
+vision_see_port = 8086
+vision_ocr_port = 8086
+vision_agent_port = 8088
+compute_port = 8087
+request_timeout = 30
+
+[targets]
+local = "127.0.0.1"

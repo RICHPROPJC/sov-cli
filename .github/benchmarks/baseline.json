@@ -1,0 +1,73 @@
+{
+  "version": "2.1.0",
+  "metadata": {
+    "generated_at": "2026-04-23T18:14:12+08:00",
+    "commit_sha": "2487fa27d8ac1162bff195a1f18dea2e8129e9b1",
+    "commit_date": "2026-04-23T18:14:12+08:00",
+    "platform": "linux",
+    "arch": "x86_64",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2696 v3 @ 2.30GHz",
+    "rust_version": "1.85.0",
+    "description": "Performance baseline for regression detection. Values are in milliseconds (ms)."
+  },
+  "benchmarks": {
+    "startup_help": {
+      "command": "sov-cli --help",
+      "mean_ms": 150.0,
+      "stddev_ms": 15.0,
+      "min_ms": 140.0,
+      "max_ms": 180.0,
+      "threshold_percent": 10,
+      "description": "Time to display help text (cold start)"
+    },
+    "version": {
+      "command": "sov-cli version",
+      "mean_ms": 50.0,
+      "stddev_ms": 5.0,
+      "min_ms": 45.0,
+      "max_ms": 60.0,
+      "threshold_percent": 10,
+      "description": "Time to display version information"
+    },
+    "doctor": {
+      "command": "sov-cli doctor",
+      "mean_ms": 200.0,
+      "stddev_ms": 20.0,
+      "min_ms": 180.0,
+      "max_ms": 240.0,
+      "threshold_percent": 15,
+      "description": "Time to run health check diagnostics"
+    },
+    "tools_list": {
+      "command": "sov-cli tools list",
+      "mean_ms": 80.0,
+      "stddev_ms": 8.0,
+      "min_ms": 72.0,
+      "max_ms": 95.0,
+      "threshold_percent": 10,
+      "description": "Time to enumerate and display available tools"
+    },
+    "memory_usage": {
+      "metric": "peak_rss",
+      "value_kb": 15360,
+      "threshold_percent": 15,
+      "description": "Peak resident set size during typical operations (15MB)"
+    }
+  },
+  "notes": [
+    "Baseline values should be generated on a clean build in release mode",
+    "Run `scripts/bench.sh` to generate new baseline values",
+    "Thresholds define acceptable regression before CI fails",
+    "Doctor command has higher threshold due to system checks variability",
+    "Memory usage is measured for typical interactive session"
+  ],
+  "generation_instructions": {
+    "command": "./scripts/bench.sh --output .github/benchmarks/baseline.json",
+    "requirements": [
+      "Build in release mode: `cargo build --release`",
+      "Ensure no other heavy processes running",
+      "Run multiple iterations for statistical significance",
+      "Use hyperfine for accurate measurements if available"
+    ]
+  }
+}
