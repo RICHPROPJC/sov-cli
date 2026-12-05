@@ -1,6 +1,6 @@
 # sov-cli + sov-data-cli joint runtime
 
-How the two binaries fit together in a typical local stack. Ports and env below match the **shape** verified on the author’s machine (2026-12-05), rewritten for **localhost** so the tree stays releasable.
+How the two binaries fit together in a typical local stack. Ports and env below describe a typical localhost topology.
 
 ## Roles
 
@@ -11,7 +11,7 @@ How the two binaries fit together in a typical local stack. Ports and env below 
 
 They are **siblings**, not one crate calling the other at compile time. Agents usually talk to both through MCP wrappers or by shelling out to each CLI.
 
-## Live-shaped topology (localhost defaults)
+## Typical localhost topology
 
 ```
                     ┌─────────────────────────┐
@@ -26,11 +26,11 @@ They are **siblings**, not one crate calling the other at compile time. Agents u
   sov-cli mcp --http│  http://127.0.0.1:3100  │  Rust MCP over HTTP
 ```
 
-Verified pattern on the author host (names only):
+Typical runtime pattern:
 
-1. **`sov-data-serve`** — image built from `sov-data-cli`, entrypoint `sov-data-cli`, cmd `serve --port 3002`, host networking. Dashboard answered HTTP 200 on `:3002`.
-2. **`sov-mcp`** — still based on the data-cli image family, but **runs the `sov-cli` binary**: `sov-cli mcp --http 3100`, with working directory set to the data-cli tree, `QDRANT_URL=http://127.0.0.1:6334`, and `SOVA_API_HOST` pointing at the API host the tools should use. `:3100` was listening (MCP root may 404 without a session — expected).
-3. **`qdrant`** — official image, host networking, persistent storage volume; `:6333` healthy.
+1. **`sov-data-serve`** — image built from `sov-data-cli`, entrypoint `sov-data-cli`, cmd `serve --port 3002`, host networking. Dashboard listens on `:3002`.
+2. **`sov-mcp`** — often built from the data-cli image family, but **runs the `sov-cli` binary**: `sov-cli mcp --http 3100`, with working directory set to the data-cli tree, `QDRANT_URL=http://127.0.0.1:6334`, and `SOVA_API_HOST` pointing at the API host the tools should use. `:3100` listens (MCP root may 404 without a session — expected).
+3. **`qdrant`** — official image, host networking, persistent storage volume; `:6333` for the HTTP API.
 
 So: **data-cli owns ingest + dashboard; sov-cli owns the HTTP MCP façade that agents often attach to**, while both can also expose stdio MCP (`sov-cli mcp`, `sov-data-cli mcp`) or the Python FastMCP wrappers in-repo.
 
@@ -83,4 +83,4 @@ Or use `docker-compose.team.yml` in this repo for a compose-shaped sketch of the
 
 ## Honesty
 
-This snapshot is slightly **stale** relative to whatever seats you run today. `sov-cli doctor` only checks what is in *your* config. Do not ship machine-specific paths, Tailscale IPs, or credentialed wrappers into forks of this tree.
+This snapshot may be slightly **stale** relative to whatever seats you run today. `sov-cli doctor` only checks what is in *your* config. Do not ship machine-specific paths, Tailscale IPs, or credentialed wrappers into forks of this tree.

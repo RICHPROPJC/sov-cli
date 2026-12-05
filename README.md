@@ -1,19 +1,19 @@
 # sov-cli team
 
-Personal snapshot of Chau’s local **sov** tooling as **one** GitHub tree:
+A public tree for the sov-cli team with two CLIs:
 
 | Path | Version | Role |
 |------|---------|------|
 | repo root | **sov-cli 2.1.0** | Agent adapter CLI (search, read, vision/compute proxies, agent, Rust MCP, …) |
 | [`sov-data-cli/`](./sov-data-cli/) | **sov-data-cli 0.1.0** | Data plane (video/doc/crawl/spider/memory, Qdrant, dashboard `serve`) |
 
-This is **not** a polished product release. Some routes are stale vs seats that run today. Defaults are **localhost + env** — nothing here should require a specific home directory, Tailscale IP, or password wrapper.
+This is a working snapshot, **not** a polished product release. Some routes may be stale relative to whatever seats you run today. Defaults are **localhost + env** — nothing here should require a specific home directory, Tailscale IP, or password wrapper.
 
 > Earlier public stub (0.1.0 mock `example.com`) on this repo is superseded. History kept; no force-push. A standalone mirror may still exist at [RICHPROPJC/sov-data-cli](https://github.com/RICHPROPJC/sov-data-cli); **this monorepo is the team tree**.
 
 ## How they run together
 
-Verified pattern (2026-12-05), rewritten for localhost:
+Typical runtime pattern (localhost defaults):
 
 1. **Qdrant** on host ports `:6333` / `:6334`
 2. **`sov-data-cli serve --port 3002`** → REST + dashboard (HTTP 200 when up)
@@ -65,4 +65,4 @@ Env knobs commonly used by the data plane: `SOV_QDRANT_URL`, `SOV_SEARCH_URL`, `
 
 ## License
 
-See `LICENSE` / `LICENSE-MIT` / `LICENSE-APACHE` for the root crate. Nested `sov-data-cli` follows the same personal-snapshot terms unless a file there says otherwise.
+See `LICENSE` / `LICENSE-MIT` / `LICENSE-APACHE` for the root crate. Nested `sov-data-cli` follows the same license terms unless a file there says otherwise.
