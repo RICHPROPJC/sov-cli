@@ -35,7 +35,7 @@ tempfile = "3.10"
 url = "2.5"
 urlencoding = "2.1"
 gethostname = "0.5"
-toml = "0.8"
+toml = "1.2"
 dirs = "5"
 base64 = "0.22"
 
