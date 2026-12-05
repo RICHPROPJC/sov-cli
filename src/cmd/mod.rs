@@ -2,7 +2,7 @@ use clap::{Parser, Subcommand};
 use serde_json::Value;
 
 #[derive(Parser)]
-#[command(name = "sov-cli", version = "0.1.0", about = "Universal Agent Adapter for Sovereign Matrix")]
+#[command(name = "sov-cli", version = "0.1.0", about = "Namespaced JSON CLI for Sovereign data tools")]
 pub struct Opts {
     #[command(subcommand)]
     pub namespace: Namespaces,

@@ -1,7 +1,8 @@
 # name: local.search
-# purpose: 極速搜尋本機電腦的檔案路徑與內容，自動避開 node_modules 與 .git
-# when_to_use: 當 Agent 在本機迷失空間方位，或者需要快速定位某個專案的源碼在哪裡時。
+# purpose: 搜尋本機檔案路徑或內容
+# when_to_use: 需要在本機專案裡定位關鍵字或檔案時。
 # required_inputs: {"keyword": "string"}
-# returns: {"results": [{"file_path": "/path...", "line_snippet": "..."}]}
-# example: `sov-cli local search --keyword "CliResponse" --json`
-# do_not_use_when: 不可用來搜索網際網路或外部新聞，這只針對本地硬碟（Local Disk）。
+# returns: {"results": [{"file_path": "...", "line_snippet": "..."}]}（目標形狀）
+# example: `sov-cli local search --keyword "CliResponse"`
+# status: 命令已註冊，dispatch 目前回傳 stub（`other_namespace_placeholder`），尚未做真實本機索引。
+# do_not_use_when: 網際網路搜尋請用 `web search`。
